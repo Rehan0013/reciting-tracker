@@ -72,6 +72,20 @@ export default function ReadingEntryForm({
     Maghrib: false,
     Isha: false,
   });
+  const [qazaUmriChecked, setQazaUmriChecked] = useState<Record<string, boolean>>({
+    Fajr: false,
+    Dhuhr: false,
+    Asr: false,
+    Maghrib: false,
+    Isha: false,
+  });
+  const [qazaUmriCounts, setQazaUmriCounts] = useState<Record<string, number>>({
+    Fajr: 1,
+    Dhuhr: 1,
+    Asr: 1,
+    Maghrib: 1,
+    Isha: 1,
+  });
   const [isQadha, setIsQadha] = useState(false);
 
   // Dynamic lists for Surahs, Dhikrs, and Duas
@@ -212,6 +226,44 @@ export default function ReadingEntryForm({
     return enabledTypes.some((t) => t.label.toLowerCase() === label.toLowerCase());
   };
 
+  // Qaza-e-Umri toggle helpers (individual + toggle all)
+  const allQazaUmriSelected = SALAH_LIST.every((s) => qazaUmriChecked[s]);
+
+  const toggleQazaUmri = (salah: string) => {
+    setQazaUmriChecked((prev) => {
+      const next = !prev[salah];
+      if (next && (!qazaUmriCounts[salah] || qazaUmriCounts[salah] < 1)) {
+        setQazaUmriCounts((counts) => ({ ...counts, [salah]: 1 }));
+      }
+      return { ...prev, [salah]: next };
+    });
+  };
+
+  const toggleAllQazaUmri = () => {
+    const target = !allQazaUmriSelected;
+    const nextChecked: Record<string, boolean> = {};
+    SALAH_LIST.forEach((s) => {
+      nextChecked[s] = target;
+    });
+    setQazaUmriChecked(nextChecked);
+    if (target) {
+      setQazaUmriCounts((prev) => {
+        const updated = { ...prev };
+        SALAH_LIST.forEach((s) => {
+          if (!updated[s] || updated[s] < 1) updated[s] = 1;
+        });
+        return updated;
+      });
+    }
+  };
+
+  const updateQazaUmriCount = (salah: string, nextCount: number) => {
+    setQazaUmriCounts((prev) => ({
+      ...prev,
+      [salah]: Math.max(1, nextCount),
+    }));
+  };
+
   const handleSaveAll = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hijriDetails) {
@@ -225,15 +277,25 @@ export default function ReadingEntryForm({
     try {
       const entriesToPost: any[] = [];
 
-      // 1. Compile Salah entries
+      // 1. Compile Salah and Qaza-e-Umri entries
       if (isTypeActive('Salah')) {
-        const checkedSalah = Object.keys(salahChecked).filter((s) => salahChecked[s]);
+        const checkedSalah = SALAH_LIST.filter((s) => salahChecked[s]);
         checkedSalah.forEach((salahName) => {
           entriesToPost.push({
             type: 'Salah',
             name: salahName,
             count: 1,
             notes: isQadha ? 'qadha' : notes || undefined,
+          });
+        });
+
+        const checkedQazaUmri = SALAH_LIST.filter((s) => qazaUmriChecked[s]);
+        checkedQazaUmri.forEach((salahName) => {
+          entriesToPost.push({
+            type: 'Salah',
+            name: `Qaza-e-Umri ${salahName}`,
+            count: Math.max(1, qazaUmriCounts[salahName] || 1),
+            notes: notes || undefined,
           });
         });
       }
@@ -363,6 +425,20 @@ export default function ReadingEntryForm({
         Maghrib: false,
         Isha: false,
       });
+      setQazaUmriChecked({
+        Fajr: false,
+        Dhuhr: false,
+        Asr: false,
+        Maghrib: false,
+        Isha: false,
+      });
+      setQazaUmriCounts({
+        Fajr: 1,
+        Dhuhr: 1,
+        Asr: 1,
+        Maghrib: 1,
+        Isha: 1,
+      });
       setIsQadha(false);
       setPagesCount(0);
       setJuzCount(0);
@@ -402,27 +478,90 @@ export default function ReadingEntryForm({
         {/* 1. Salah Section */}
         {isTypeActive('Salah') && (
           <div className="border border-border p-3.5 rounded-card bg-secondary/10 space-y-3">
-            <h4 className="text-xs font-bold text-primary capitalize flex items-center gap-1">
-              🕌 prayers (salah)
-            </h4>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
-              {SALAH_LIST.map((salah) => (
-                <label
-                  key={salah}
-                  className="flex items-center gap-2 cursor-pointer text-xs font-medium min-h-[44px] sm:min-h-0 select-none"
-                >
-                  <input
-                    type="checkbox"
-                    checked={salahChecked[salah]}
-                    onChange={(e) =>
-                      setSalahChecked({ ...salahChecked, [salah]: e.target.checked })
-                    }
-                    className="w-5 h-5 rounded-[2px] border-border text-primary focus:ring-primary"
-                  />
-                  <span>{salah.toLowerCase()}</span>
-                </label>
-              ))}
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold text-primary capitalize flex items-center gap-1">
+                🕌 prayers (salah)
+              </h4>
+              <label
+                htmlFor="toggle-all-qaza-umri"
+                className="flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground select-none min-h-[32px]"
+              >
+                <input
+                  id="toggle-all-qaza-umri"
+                  type="checkbox"
+                  checked={allQazaUmriSelected}
+                  onChange={toggleAllQazaUmri}
+                  className="w-4 h-4 rounded-[2px] border-border text-primary focus:ring-primary accent-primary"
+                />
+                <span>all qaza-e-umri</span>
+              </label>
             </div>
+
+            <div className="space-y-2 pt-1">
+              {SALAH_LIST.map((salah) => {
+                const isDailyChecked = salahChecked[salah];
+                const isQazaUmriChecked = qazaUmriChecked[salah];
+                const qazaCount = qazaUmriCounts[salah] || 1;
+
+                return (
+                  <div
+                    key={salah}
+                    className="border border-border/70 bg-background/70 rounded-[2px] px-3 py-2 space-y-1.5"
+                  >
+                    <label className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-foreground min-h-[36px] select-none">
+                      <input
+                        type="checkbox"
+                        checked={isDailyChecked}
+                        onChange={(e) =>
+                          setSalahChecked({ ...salahChecked, [salah]: e.target.checked })
+                        }
+                        className="w-5 h-5 rounded-[2px] border-border text-primary focus:ring-primary accent-primary shrink-0"
+                      />
+                      <span>{salah.toLowerCase()}</span>
+                    </label>
+
+                    <div className="pl-6 pt-1 border-t border-border/40 flex items-center justify-between gap-2 min-h-[36px]">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground select-none flex-1 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={isQazaUmriChecked}
+                          onChange={() => toggleQazaUmri(salah)}
+                          className="w-4 h-4 rounded-[2px] border-border text-primary focus:ring-primary accent-primary shrink-0"
+                        />
+                        <span className="truncate">
+                          qaza-e-umri {salah.toLowerCase()}
+                        </span>
+                      </label>
+
+                      {isQazaUmriChecked && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => updateQazaUmriCount(salah, qazaCount - 1)}
+                            className="w-7 h-7 border border-border bg-card hover:bg-secondary flex items-center justify-center rounded-[2px] cursor-pointer focus:outline-none"
+                            aria-label={`Decrease Qaza-e-Umri ${salah} count`}
+                          >
+                            <Minus className="w-3 h-3 text-foreground" />
+                          </button>
+                          <span className="w-6 text-center text-xs font-bold text-foreground">
+                            {qazaCount}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQazaUmriCount(salah, qazaCount + 1)}
+                            className="w-7 h-7 border border-border bg-card hover:bg-secondary flex items-center justify-center rounded-[2px] cursor-pointer focus:outline-none"
+                            aria-label={`Increase Qaza-e-Umri ${salah} count`}
+                          >
+                            <Plus className="w-3 h-3 text-foreground" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
             <div className="border-t border-border/40 pt-2 flex items-center justify-between">
               <label
                 htmlFor="is-qadha-log"
@@ -433,9 +572,9 @@ export default function ReadingEntryForm({
                   type="checkbox"
                   checked={isQadha}
                   onChange={(e) => setIsQadha(e.target.checked)}
-                  className="w-4 h-4 rounded-[2px] border-border text-primary focus:ring-primary"
+                  className="w-4 h-4 rounded-[2px] border-border text-primary focus:ring-primary accent-primary"
                 />
-                <span>mark checked prayers as qadha</span>
+                <span>mark checked daily prayers as qadha</span>
               </label>
             </div>
           </div>

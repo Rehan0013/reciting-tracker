@@ -196,7 +196,8 @@ export default function ReadingEntryCard({
             </div>
 
             {/* In-place count adjustments */}
-            {entry.type !== 'Salah' && entry.type !== 'Dua' && (
+            {(entry.type !== 'Salah' || entry.name.toLowerCase().startsWith('qaza-e-umri')) &&
+              entry.type !== 'Dua' && (
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-muted-foreground">count:</span>
                 <button
