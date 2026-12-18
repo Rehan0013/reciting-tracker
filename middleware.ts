@@ -12,6 +12,7 @@ export const config = {
     '/',
     '/day/:path*',
     '/history',
+    '/history/:path*',
     '/profile',
     '/quran/:path*',
     '/api/reading-log/:path*',

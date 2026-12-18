@@ -135,6 +135,7 @@ export default function DashboardLayoutClient({
       return datePart ? `log: ${datePart}` : 'day detail';
     }
     if (pathname.startsWith('/quran')) return 'the holy quran';
+    if (pathname === '/history/range') return 'date range logs';
     if (pathname.startsWith('/history')) return 'monthly history';
     if (pathname.startsWith('/profile')) return 'my profile';
     return 'quran tracker';

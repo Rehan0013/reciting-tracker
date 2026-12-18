@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import MonthSummaryCard from '@/components/summary/MonthSummaryCard';
 import ReadingBreakdown from '@/components/summary/ReadingBreakdown';
 import ConsistencyHeatmap from '@/components/summary/ConsistencyHeatmap';
-import { ChevronLeft, ChevronRight, BarChart2, Calendar, Award, Loader, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, BarChart2, Calendar, Award, Loader, RotateCcw, CalendarRange } from 'lucide-react';
 
 const HIJRI_MONTHS = [
   'Muharram',
@@ -248,11 +249,20 @@ export default function HistoryPage() {
     <div className="w-full max-w-[600px] mx-auto space-y-4 pb-12 animate-fade-in">
       
       {/* Page Title */}
-      <div className="flex items-center gap-2 select-none">
-        <BarChart2 className="w-5 h-5 text-primary" />
-        <h2 className="font-serif font-bold text-xl text-foreground capitalize tracking-wide leading-none">
-          monthly history
-        </h2>
+      <div className="flex items-center justify-between gap-2 select-none">
+        <div className="flex items-center gap-2">
+          <BarChart2 className="w-5 h-5 text-primary" />
+          <h2 className="font-serif font-bold text-xl text-foreground capitalize tracking-wide leading-none">
+            monthly history
+          </h2>
+        </div>
+        <Link
+          href="/history/range"
+          className="px-3 py-2 border border-border bg-card hover:bg-secondary text-foreground text-xs font-semibold rounded-btn flex items-center gap-1.5 min-h-[40px] cursor-pointer transition-colors duration-100 capitalize"
+        >
+          <CalendarRange className="w-4 h-4 text-primary shrink-0" />
+          <span>date range</span>
+        </Link>
       </div>
 
       {/* 1. Mode Toggle Buttons (Gregorian vs Islamic) */}
