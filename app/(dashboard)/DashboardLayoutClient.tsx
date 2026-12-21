@@ -158,9 +158,8 @@ export default function DashboardLayoutClient({
       {/* DESKTOP SIDEBAR (Visible md and up)                     */}
       {/* ======================================================== */}
       <aside
-        className={`hidden md:flex flex-col border-r-2 border-border bg-card transition-all duration-200 ease-in-out shrink-0 select-none ${
-          sidebarCollapsed ? 'w-[68px]' : 'w-[240px]'
-        }`}
+        className={`hidden md:flex flex-col border-r-2 border-border bg-card transition-all duration-200 ease-in-out shrink-0 select-none ${sidebarCollapsed ? 'w-[68px]' : 'w-[240px]'
+          }`}
       >
         {/* Sidebar Header: Logo & Name */}
         <div className="h-14 border-b border-border flex items-center justify-between px-3">
@@ -205,11 +204,10 @@ export default function DashboardLayoutClient({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-[2px] transition-colors duration-100 min-h-[44px] cursor-pointer ${
-                  active
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-[2px] transition-colors duration-100 min-h-[44px] cursor-pointer ${active
                     ? 'bg-primary text-primary-foreground font-semibold border-l-2 border-accent'
                     : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-                }`}
+                  }`}
               >
                 <Icon className="w-5 h-5 shrink-0" />
                 {!sidebarCollapsed && <span className="text-sm whitespace-nowrap">{item.label}</span>}
@@ -233,9 +231,8 @@ export default function DashboardLayoutClient({
           </div>
 
           <div
-            className={`flex items-center gap-3 p-2 rounded-[2px] ${
-              sidebarCollapsed ? 'justify-center' : 'bg-secondary border border-border'
-            }`}
+            className={`flex items-center gap-3 p-2 rounded-[2px] ${sidebarCollapsed ? 'justify-center' : 'bg-secondary border border-border'
+              }`}
           >
             <div className="w-9 h-9 border border-border bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold rounded-full shrink-0">
               {getInitials()}
@@ -254,9 +251,8 @@ export default function DashboardLayoutClient({
 
           <button
             onClick={() => signOut({ callbackUrl: '/login' })}
-            className={`w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-[2px] transition-colors duration-100 cursor-pointer min-h-[44px] ${
-              sidebarCollapsed ? 'justify-center' : ''
-            }`}
+            className={`w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-[2px] transition-colors duration-100 cursor-pointer min-h-[44px] ${sidebarCollapsed ? 'justify-center' : ''
+              }`}
             title="Sign Out"
           >
             <LogOut className="w-5 h-5 shrink-0" />
@@ -314,11 +310,10 @@ export default function DashboardLayoutClient({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center flex-1 h-full py-1 cursor-pointer transition-colors duration-100 min-h-[44px] ${
-                  active
+                className={`flex flex-col items-center justify-center flex-1 h-full py-1 cursor-pointer transition-colors duration-100 min-h-[44px] ${active
                     ? 'text-primary border-t-2 border-primary mt-[-2px]'
                     : 'text-muted-foreground hover:text-foreground'
-                }`}
+                  }`}
               >
                 <Icon className={`w-5 h-5 ${active ? 'fill-current' : ''}`} />
                 <span className="text-[10px] mt-1 font-semibold">{item.label}</span>
